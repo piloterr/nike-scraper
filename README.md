@@ -8,13 +8,13 @@
 
 The **Piloterr Nike Scraper API** lets you extract public data from Nike as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Nike Product API** — Read a Nike product page.
+- **Nike Product API** — Nike product API: read a nike.com product page from its URL, with name, brand, SKU, current price, currency and description.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Nike Product API](#nike-product-api) | `/v2/nike/product` | 100 | Read a Nike product page. |
+| [Nike Product API](#nike-product-api) | `/v2/nike/product` | 100 | Nike product API |
 
 ## Table of contents
 
@@ -44,7 +44,7 @@ pip install requests        # Python
 
 ## Nike Product API
 
-Read a Nike product page.
+Nike product API: read a nike.com product page from its URL, with name, brand, SKU, current price, currency and description.
 
 `GET | POST https://api.piloterr.com/v2/nike/product` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
