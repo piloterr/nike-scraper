@@ -1,20 +1,20 @@
 <p align="center">
-  <a href="https://www.piloterr.com"><img src="images/banner.png" alt="Nike Scraper API by Piloterr – scrape Nike data as JSON" width="100%"></a>
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=nike-scraper"><img src="images/banner.png" alt="Nike Scraper API by Piloterr – scrape Nike data as JSON" width="100%"></a>
 </p>
 
 # Nike Scraper API
 
-[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?logo=discord&logoColor=white)](https://discord.gg/CFj3ph8aHU) [![Get API key](https://img.shields.io/badge/Piloterr-Get%20a%20free%20API%20key-111827)](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=nike-scraper) [![API docs](https://img.shields.io/badge/Docs-OpenAPI-0EA5E9)](https://app.piloterr.com/openapi) [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 The **Piloterr Nike Scraper API** lets you extract public data from Nike as **clean, structured JSON** — no proxies, headless browsers or HTML parsing to maintain. Endpoints available in production:
 
-- **Nike Product API** — Nike product API: read a nike.com product page from its URL, with name, brand, SKU, current price, currency and description.
+- **Nike Product API** — Get a Nike product from its nike.com URL: name, color, style code, current price, currency, description and main image.
 
 Use it for price monitoring, assortment tracking, competitor analysis, product research or catalog enrichment.
 
 | Endpoint | Path | Credits | What you get |
 |---|---|---|---|
-| [Nike Product API](#nike-product-api) | `/v2/nike/product` | 100 | Nike product API |
+| [Nike Product API](#nike-product-api) | `/v2/nike/product` | 100 | Get a Nike product from its nike.com URL |
 
 ## Table of contents
 
@@ -30,7 +30,7 @@ Use it for price monitoring, assortment tracking, competitor analysis, product r
 
 ## How it works
 
-1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com).
+1. **Create a free Piloterr account** and copy your API key from the [dashboard](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=nike-scraper).
 2. **Send a `GET` (or `POST`) request** to `https://api.piloterr.com/v2/...` with the header `x-api-key: YOUR_API_KEY`.
 3. **Receive structured JSON** — Piloterr handles rendering, proxies, retries and parsing.
 
@@ -44,7 +44,7 @@ pip install requests        # Python
 
 ## Nike Product API
 
-Nike product API: read a nike.com product page from its URL, with name, brand, SKU, current price, currency and description.
+Get a Nike product from its nike.com URL: name, color, style code, current price, currency, description and main image.
 
 `GET | POST https://api.piloterr.com/v2/nike/product` · **100 credits per request** · [Full reference](https://app.piloterr.com/openapi)
 
@@ -52,8 +52,8 @@ Nike product API: read a nike.com product page from its URL, with name, brand, S
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | ✅ | Nike product URL whose path contains /t/. |
-| `return_page_source` | boolean | — | Return the page HTML instead of the parsed product. |
+| `query` | string | ✅ | URL of a product page on nike.com, with /t/ in the path. |
+| `return_page_source` | boolean | — | Return the page HTML in result instead of the parsed product. |
 
 ### Python example
 
@@ -82,13 +82,18 @@ print(json.dumps(data, indent=2, ensure_ascii=False)[:2000])
 type NikeProduct = {
   id?: string;
   sku?: string;
+  url?: string;
   name?: string;
   brand?: string;
   color?: string;
+  image?: string;
   price?: number;
   currency?: string;
   subtitle?: string;
+  description?: string;
   price_display?: string;
+  compare_at_price?: number;
+  compare_at_price_display?: unknown;
 };
 
 const params = new URLSearchParams({
@@ -125,13 +130,18 @@ Example response from the API reference, abridged — real values depend on the 
 {
   "id": "CW2288-111",
   "sku": "CW2288-111",
+  "url": "https://www.nike.com/t/air-force-1-07-mens-shoes-DZejrQoC",
   "name": "Nike Air Force 1 '07",
   "brand": "Nike",
   "color": "White/White",
+  "image": "https://static.nike.com/a/images/t_default/u_9ddf04c7-2a9a-4d76-add1-d15af8f0263d,c_scale,fl_relative,w_1.0,h_1.0,fl_layer_apply/e6da41fa…",
   "price": 115,
   "currency": "USD",
   "subtitle": "Men's Shoes",
-  "price_display": "$115.00"
+  "description": "Comfortable, durable and timeless—it’s number one for a reason. The classic ‘80s construction pairs smooth leather with bold details for …",
+  "price_display": "$115.00",
+  "compare_at_price": null,
+  "compare_at_price_display": null
 }
 ```
 
@@ -139,15 +149,20 @@ Example response from the API reference, abridged — real values depend on the 
 
 | Field | Type | Description |
 |---|---|---|
-| `id` | string |  |
-| `sku` | string |  |
-| `name` | string |  |
-| `brand` | string |  |
-| `color` | string |  |
-| `price` | integer |  |
-| `currency` | string |  |
-| `subtitle` | string |  |
-| `price_display` | string |  |
+| `id` | string | Style and color code of the product. |
+| `sku` | string | Style and color code. |
+| `url` | string | Canonical URL given by Nike. |
+| `name` | string | Product name. |
+| `brand` | string | Brand. |
+| `color` | string | Color name. |
+| `image` | string | Main image URL. |
+| `price` | integer | Current price. |
+| `currency` | string | Currency code of the price. |
+| `subtitle` | string | Product line under the name. |
+| `description` | string | Product description as plain text. |
+| `price_display` | string | Current price as text. |
+| `compare_at_price` | number | Initial price when it is higher than the current price. |
+| `compare_at_price_display` | null | Initial price as text. |
 
 ## Code examples in other languages
 
@@ -176,7 +191,7 @@ Ready-to-run examples live in the [`examples/`](examples) folder. Each one reads
 - **No infrastructure** — no proxies, headless browsers or CAPTCHA solving to run yourself.
 - **Structured JSON** — stable, documented fields instead of brittle HTML selectors.
 - **Pay per request** — transparent credit cost per endpoint, failed requests are retried for you.
-- **One API key, hundreds of sources** — Nike plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library).
+- **One API key, hundreds of sources** — Nike plus many other e-commerce, search and company data endpoints in the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=nike-scraper).
 - **Any language** — plain HTTPS + JSON, with examples for Python, TypeScript, cURL, PHP, C#, Go, Java, Ruby and Node.js.
 - **Run it over a list** — [Piloterr Dataflow](https://github.com/piloterr/dataflow) calls this API for every row of a CSV or a list, once or on a schedule, and returns the results as a file, an alert or a webhook.
 
@@ -192,11 +207,11 @@ No. Piloterr handles rendering, proxy rotation and retries on its side. You only
 
 ### How much does a request cost?
 
-Credits per call: `/v2/nike/product` **100**. See the [Piloterr website](https://www.piloterr.com) for plans.
+Credits per call: `/v2/nike/product` **100**. See the [Piloterr website](https://www.piloterr.com?utm_source=github&utm_medium=referral&utm_campaign=nike-scraper) for plans.
 
 ### What data does the Nike API return?
 
-Each endpoint returns structured JSON: **Nike Product** — `id`, `sku`, `name`, `brand`, `color`, `price`.
+Each endpoint returns structured JSON: **Nike Product** — `id`, `sku`, `url`, `name`, `brand`, `color`.
 
 ### Can I get the raw HTML instead of JSON?
 
@@ -235,20 +250,20 @@ Use Piloterr from your own language with a typed client:
 ## Support
 
 - 💬 Join the [Piloterr Discord](https://discord.gg/CFj3ph8aHU) to ask questions and share what you build.
-- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library).
-- 🔑 [Get your API key](https://app.piloterr.com).
+- 📚 Browse the [API reference (OpenAPI)](https://app.piloterr.com/openapi) and the [Piloterr library](https://www.piloterr.com/library?utm_source=github&utm_medium=referral&utm_campaign=nike-scraper).
+- 🔑 [Get your API key](https://app.piloterr.com/register?utm_source=github&utm_medium=referral&utm_campaign=nike-scraper).
 
 ---
 
 <p align="center">
-  <a href="https://www.piloterr.com">
+  <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=nike-scraper">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="images/logo-dark.svg">
       <img src="images/logo.svg" alt="Piloterr" height="32">
     </picture>
   </a>
   <br>
-  <sub>Built by <a href="https://www.piloterr.com">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
+  <sub>Built by <a href="https://www.piloterr.com?utm_source=github&amp;utm_medium=referral&amp;utm_campaign=nike-scraper">Piloterr</a> — web scraping APIs for e-commerce, search, real estate and more, one API key.</sub>
 </p>
 
 <sub>Nike is a trademark of its respective owner. This repository is not affiliated with or endorsed by Nike. Examples are released under the MIT license.</sub>
